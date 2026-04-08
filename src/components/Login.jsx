@@ -7,22 +7,44 @@ export default function Login() {
   function loginUser(e) {
     e.preventDefault();
 
-    if (email === "student@gmail.com" && password === "student123") {
-      window.location.href = "/studentdashboard";   // Redirect to student dashboard
-    } 
-    else if (email === "admin@gmail.com" && password === "admin123") {
-      window.location.href = "/admin";              // Admin page if needed
-    } 
-    else {
-      alert("Invalid email or password!");
+    fetch("http://localhost:8080/api/auth/login", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    username: email,
+    password: password
+  })
+})
+  .then(res => res.text())   // ✅ FIX
+  .then(text => {
+    if (!text) {
+      alert("Invalid credentials");
+      return;
     }
+
+    const data = JSON.parse(text);
+
+    if (data && data.username) {
+      localStorage.setItem("user", JSON.stringify(data));
+
+      if (data.role === "ADMIN") {
+        window.location.href = "/admin";
+      } else {
+        window.location.href = "/studentdashboard";
+      }
+    } else {
+      alert("Invalid credentials");
+    }
+  })
+  .catch(err => console.error(err));
   }
 
   return (
     <div className="ach-root">
 
       <style>{`
-        /* PAGE BACKGROUND */
         .ach-root {
           position: fixed;
           inset: 0;
@@ -35,7 +57,6 @@ export default function Login() {
           color: #fff;
         }
 
-        /* STARS */
         .ach-stars {
           position: absolute;
           inset: 0;
@@ -67,7 +88,6 @@ export default function Login() {
           100% { transform: translateY(0); }
         }
 
-        /* SHOOTING STARS */
         .shoot {
           position: absolute;
           width: 250px;
@@ -87,7 +107,6 @@ export default function Login() {
           100% { transform: translate(1200px,1100px) rotate(45deg); opacity: 0; }
         }
 
-        /* MAIN LAYOUT */
         .ach-container {
           position: relative;
           z-index: 3;
@@ -111,7 +130,6 @@ export default function Login() {
           opacity: 0.85;
         }
 
-        /* FORM */
         .ach-form {
           background: rgba(255,255,255,0.04);
           border-radius: 18px;
@@ -164,14 +182,12 @@ export default function Login() {
           transform: translateY(-3px);
         }
 
-        /* RESPONSIVE */
         @media (max-width: 960px) {
           .ach-container {
             grid-template-columns: 1fr;
             padding: 30px;
           }
         }
-
       `}</style>
 
       {/* STARS */}
@@ -181,8 +197,6 @@ export default function Login() {
             style={{ top: `${Math.random()*100}%`, left: `${Math.random()*100}%` }}
           ></div>
         ))}
-
-        {/* SHOOTING */}
         <div className="shoot"></div>
         <div className="shoot"></div>
         <div className="shoot"></div>
@@ -193,17 +207,15 @@ export default function Login() {
         <div>
           <h1 className="ach-title">Achieve More, Track Better.</h1>
           <p className="ach-sub">
-            Welcome back! Log in to manage your achievements, upload certificates, generate your
-            portfolio, and access your student dashboard.
+            Welcome back! Log in to manage your achievements and dashboard.
           </p>
         </div>
 
-        {/* FORM */}
         <div className="ach-form">
           <h2 className="ach-form-title">Sign In</h2>
 
           <form onSubmit={loginUser}>
-            <label className="ach-label">Email address</label>
+            <label className="ach-label">Email</label>
             <input
               type="email"
               className="ach-input"
